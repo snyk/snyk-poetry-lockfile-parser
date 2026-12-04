@@ -214,6 +214,56 @@ describe('getComponentMetadataLabels', () => {
       );
     });
 
+    describe('MyGet pre-authenticated feeds', () => {
+      // MyGet puts the feed's API key in the path: /F/<feed>/auth/<key>/.
+      // Built at runtime so secret scanners don't flag a fixture.
+      const apiKey = ['00000000', '0000', '0000', '0000', '000000000000'].join(
+        '-',
+      );
+
+      it.each([
+        ['a legacy index', 'legacy', `/F/feed/auth/${apiKey}/python`],
+        [
+          'an upper-case AUTH segment',
+          'legacy',
+          `/f/feed/AUTH/${apiKey}/python`,
+        ],
+        [
+          'a percent-encoded auth segment',
+          'legacy',
+          `/F/feed/%61uth/${apiKey}`,
+        ],
+        [
+          'a direct url',
+          'url',
+          `/F/feed/auth/${apiKey}/python/foo-1.0.0.tar.gz`,
+        ],
+      ])('emits no URL for %s', (_, type, path) => {
+        const labels = getComponentMetadataLabels({
+          name: 'foo',
+          files: [{ file: 'foo-1.0.0.tar.gz', hash: 'sha256:a' }],
+          source: { type, url: `https://feed.example${path}` },
+        });
+        expect(labels['distribution:url']).toBeUndefined();
+        expect(labels['hash:sha-256']).toBe('a');
+      });
+
+      it.each([
+        // A package, directory or feed can be called auth; only
+        // /F/<feed>/auth/<key>/ carries a key.
+        'https://files.example/packages/auth/auth-1.0.0.tar.gz',
+        'https://feed.example/F/auth/python/auth-1.0.0.tar.gz',
+        'https://feed.example/oauth/authors/foo-1.0.0.tar.gz',
+      ])('keeps %s', (url) => {
+        const labels = getComponentMetadataLabels({
+          name: 'auth',
+          files: [{ file: 'auth-1.0.0.tar.gz', hash: 'sha256:a' }],
+          source: { type: 'url', url },
+        });
+        expect(labels['distribution:url']).toBe(url);
+      });
+    });
+
     it('strips userinfo and query together', () => {
       const labels = getComponentMetadataLabels({
         name: 'foo',
