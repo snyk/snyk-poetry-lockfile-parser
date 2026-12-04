@@ -196,10 +196,15 @@ function normalizePep503Name(name: string): string {
 // artifact's query is not part of its identity — so the query never belongs in
 // the label. Query strings can also carry authentication material, so dropping
 // them keeps that out of the label. The fragment is re-added by the caller from
-// the selected artifact, so a source-provided one is noise.
+// the selected artifact, so a source-provided one is noise. A MyGet
+// pre-authenticated feed URL is rejected outright; other tokens embedded in a
+// path can't be recognised.
 function sanitizeUrl(rawUrl: string): string | undefined {
   try {
     const url = new URL(rawUrl);
+    if (hasAuthSegment(url.pathname)) {
+      return undefined;
+    }
     url.username = '';
     url.password = '';
     url.search = '';
@@ -208,4 +213,26 @@ function sanitizeUrl(rawUrl: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+// MyGet's pre-authenticated feeds carry the API key in the path:
+// /F/<feed>/auth/<key>/python. Only that shape matches.
+function hasAuthSegment(pathname: string): boolean {
+  const segments = pathname.split('/').map((segment) => {
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
+  });
+  for (let i = 2; i + 1 < segments.length; i++) {
+    if (
+      segments[i].toLowerCase() === 'auth' &&
+      segments[i - 2].toLowerCase() === 'f' &&
+      segments[i + 1] !== ''
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
