@@ -74,7 +74,7 @@ groups = ["main"]
 files = []
 
 [package.dependencies]
-ruamel.yaml.clib = ">=0.2.7"
+"ruamel.yaml.clib" = ">=0.2.7"
 
 [[package]]
 name = "ruamel-yaml-clib"
