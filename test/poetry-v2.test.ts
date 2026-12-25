@@ -52,6 +52,50 @@ describe('buildDepGraph', () => {
     expect(names).toContain('zope-event');
   });
 
+  it('normalizes dotted package names for direct and transitive dependencies', () => {
+    const manifest = `[project]
+name = "app"
+version = "0.1.0"
+dependencies = ["zope.interface (>=7.0)", "ruamel.yaml (>=0.18)"]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"`;
+    const lock = `[[package]]
+name = "zope-interface"
+version = "7.2"
+groups = ["main"]
+files = []
+
+[[package]]
+name = "ruamel-yaml"
+version = "0.18.17"
+groups = ["main"]
+files = []
+
+[package.dependencies]
+ruamel.yaml.clib = ">=0.2.7"
+
+[[package]]
+name = "ruamel-yaml-clib"
+version = "0.2.15"
+groups = ["main"]
+files = []`;
+
+    const graph = buildDepGraph(manifest, lock);
+    expect(
+      graph
+        .getPkgs()
+        .map((pkg) => `${pkg.name}@${pkg.version}`)
+        .sort(),
+    ).toEqual([
+      'app@0.1.0',
+      'ruamel-yaml-clib@0.2.15',
+      'ruamel-yaml@0.18.17',
+      'zope-interface@7.2',
+    ]);
+  });
+
   it('on fixture oneOptionalDep yields graph', () => {
     const defaultDepGraph = (depGraphBuilder = new DepGraphBuilder(
       { name: 'poetry' },
