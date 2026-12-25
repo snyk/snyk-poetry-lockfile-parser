@@ -19,11 +19,13 @@ export class V2Parser implements Parser {
   }
 
   dependenciesFrom(): string[] {
-    const depsRegex = /^[a-zA-Z][a-zA-Z0-9_-]*/;
+    // PEP 508 names may start with a digit and contain dots, e.g. `3to2`, `zope.event`.
+    const depsRegex =
+      /^\s*([A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]|[A-Za-z0-9])/;
     const deps = this.manifest.project.dependencies || [];
     const newFormatDeps =
       deps
-        .map((dep) => dep.match(depsRegex)?.[0])
+        .map((dep) => dep.match(depsRegex)?.[1])
         .filter((dep) => typeof dep === 'string') || [];
     const legacyFormatDeps = Object.keys(
       this.manifest.tool?.poetry?.dependencies || [],

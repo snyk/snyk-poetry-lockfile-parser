@@ -131,15 +131,11 @@ function pkgLockInfoFor(
   pkgName: string,
   pkgSpecs: PoetryLockFileDependency[],
 ): PoetryLockFileDependency | undefined {
-  // From PEP 426 https://www.python.org/dev/peps/pep-0426/#name
-  // All comparisons of distribution names MUST be case insensitive, and MUST
-  // consider hyphens and underscores to be equivalent
+  // Distribution names compare case-insensitively, and runs of -, _ or .
+  // are equivalent (PEP 503), so `zope.event` matches lock entry `zope-event`.
+  const normalize = (name: string) => name.toLowerCase().replace(/[-_.]+/g, '-');
   const pkgLockInfo = pkgSpecs.find(
-    (lockItem) =>
-      lockItem.name.toLowerCase().replace(/_/g, '-') ===
-        pkgName.toLowerCase().replace(/_/g, '-') ||
-      lockItem.name.toLowerCase().replace(/-/g, '_') ===
-        pkgName.toLowerCase().replace(/-/g, '_'),
+    (lockItem) => normalize(lockItem.name) === normalize(pkgName),
   );
 
   if (!pkgLockInfo) {
