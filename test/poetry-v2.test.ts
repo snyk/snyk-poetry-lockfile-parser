@@ -42,6 +42,16 @@ describe('buildDepGraph', () => {
     ).toBe(true);
   });
 
+  it('on fixture digitLeadingAndDottedNames yields graph with digit-leading, dotted and space-prefixed deps', () => {
+    const graph = depGraphForScenarioAt(
+      'fixtures/v2/scenarios/digit-leading-and-dotted-names',
+    );
+    const names = graph.getPkgs().map((pkg) => pkg.name);
+    expect(names).toContain('3to2');
+    expect(names).toContain('six');
+    expect(names).toContain('zope-event');
+  });
+
   it('on fixture oneOptionalDep yields graph', () => {
     const defaultDepGraph = (depGraphBuilder = new DepGraphBuilder(
       { name: 'poetry' },
