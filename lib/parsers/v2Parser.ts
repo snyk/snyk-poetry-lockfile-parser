@@ -34,7 +34,7 @@ export class V2Parser implements Parser {
   getGroupDevDepNames(obj: Group): string[] {
     const groupDevDepNames = Object.values(obj)
       .map((group) => group.dependencies)
-      .map((depsObj) => Object.keys(depsObj))
+      .map((depsObj) => Object.keys(depsObj || {}))
       .reduce((acc, curr) => [...acc, ...curr], []);
 
     return groupDevDepNames;

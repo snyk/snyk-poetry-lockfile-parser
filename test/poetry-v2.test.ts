@@ -315,6 +315,20 @@ describe('buildDepGraph', () => {
     ).equals(expectedGraph);
     expect(isEqual).toBe(true);
   });
+
+  it('treats a dependency group without a dependencies table as empty', () => {
+    const graph = depGraphForScenarioAt(
+      'fixtures/v2/scenarios/group-without-dependencies',
+      true,
+    );
+    expect(graph.getPkgs()).toEqual(
+      expect.arrayContaining([
+        { name: 'demo', version: '0.1.0' },
+        { name: 'six', version: '1.17.0' },
+        { name: 'iniconfig', version: '2.1.0' },
+      ]),
+    );
+  });
 });
 
 function depGraphForScenarioAt(
